@@ -1,0 +1,11 @@
+{
+  "name": "pakka",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A goal planner that fixes the plan before you take the risk.",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python3 -m http.server 8080"
+  }
+}
