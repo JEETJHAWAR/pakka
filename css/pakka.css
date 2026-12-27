@@ -30,7 +30,7 @@ h1[tabindex]:focus{outline:0}
 .person[aria-pressed=true]{border-color:var(--lime);background:var(--mint)}.person:hover{border-color:var(--lime)}
 
 /* ---------- phone ---------- */
-.phone{position:relative;width:100%;height:min(852px,calc(100vh - 48px));min-height:640px;background:var(--paper);border:9px solid #0f4c3a;border-radius:48px;overflow:hidden;display:flex;flex-direction:column}
+.phone{position:relative;width:100%;height:min(852px,calc(100vh - 48px));min-height:540px;background:var(--paper);border:9px solid #0f4c3a;border-radius:48px;overflow:hidden;display:flex;flex-direction:column}
 .screen{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
 .hero{background:var(--deep);color:#effaf4;padding:18px 20px 34px;display:flex;flex-direction:column;gap:12px}
