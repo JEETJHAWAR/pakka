@@ -125,7 +125,7 @@ h1[tabindex]:focus{outline:0}
 .duel i{display:block;height:18px;border-radius:5px}
 
 /* engine room */
-.engine{max-width:390px;background:var(--paper);border-radius:28px;padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 48px);overflow:auto;scrollbar-width:thin}
+.engine{max-width:390px;background:var(--paper);border-radius:28px;padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;}
 .engine .fine{color:var(--soft)}
 .engine h2{font-size:22px;line-height:1.1;font-weight:800}
 .steps{list-style:none;display:flex;flex-direction:column}
