@@ -70,3 +70,18 @@ test('a plan cannot see an event before it happens', () => {
   const b = E.run(goal, plan, [dip, { type: 'pay', month: 18, monthly: 9000 }]);
   for (let k = 0; k < 18; k++) near(a.rows[k].equity, b.rows[k].equity, 0.001);
 });
+
+test('two tight paydays bend the plan but do not break it', () => {
+  const a = E.bend(bike, fixed, [], 10, 1000);
+  const ev = [...a.all, { type: 'pay', month: 10, monthly: a.rest }];
+  const b = E.bend(bike, fixed, ev, 11, 1000);
+  assert.equal(b.rest, 3800);
+  const done = E.run(bike, fixed, [...b.all, { type: 'pay', month: 11, monthly: b.rest }]);
+  assert.ok(done.gap <= 0);
+  assert.equal(done.months, 24);
+});
+
+test('saving the usual amount on payday changes nothing', () => {
+  const a = E.bend(bike, fixed, [], 12, 3450);
+  near(a.kept.end, E.run(bike, fixed).end, 0.01);
+});

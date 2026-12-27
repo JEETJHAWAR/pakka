@@ -52,6 +52,7 @@ function safeFinish(balance, k, n, payment, debtRate) {
  * plan:   { saved, monthly, months, gate }
  * events: [{ type, month, ...}] where type is
  *         dip | rally | price | tax | rate | pause | pay (a change of monthly saving)
+ *         | once (a different amount on the payday after `month`)
  * path:   optional list of monthly equity returns, for simulation
  */
 export function run(goal, plan, events = [], path = null) {
@@ -60,6 +61,8 @@ export function run(goal, plan, events = [], path = null) {
   // `by` keeps the plan honest: a decision in month k may only use what is known by month k.
   const debtRate = (k, by) => has('rate', by).reduce((r, e) => (k > e.month ? r + e.change : r), RATES.debt);
   const payment = (k, by) => {
+    const once = has('once', by).filter((e) => e.month + 1 === k).pop();
+    if (once) return once.amount;
     if (has('pause', by).some((e) => k > e.month && k <= e.month + e.length)) return 0;
     return has('pay', by).reduce((p, e) => (k > e.month ? e.monthly : p), plan.monthly);
   };
@@ -212,4 +215,21 @@ export function respond(goal, plan, events, event) {
     if (run(goal, { ...plan, months: n }, all).gap <= 0) { months = n; break; }
   }
   return { before, after, act, from, pay, months, all };
+}
+
+/**
+ * Payday Check: the user saves a different amount in month k. Work out what keeps the plan alive.
+ *   rest   the monthly amount after this payday that still reaches the goal on the same date
+ *   months the date if every later month stays at the usual amount
+ */
+export function bend(goal, plan, events, k, amount) {
+  const usual = events.filter((e) => e.type === 'pay' && e.month < k).reduce((_, e) => e.monthly, plan.monthly);
+  const all = [...events, { type: 'once', month: k - 1, amount }];
+  const kept = run(goal, plan, all);
+  const rest = roundUp50(solve(kept.target, (p) => run(goal, plan, [...all, { type: 'pay', month: k, monthly: p }]).end));
+  let months = null;
+  for (let n = k + 1; n <= plan.months + 48; n++) {
+    if (run(goal, { ...plan, months: n }, all).gap <= 0) { months = n; break; }
+  }
+  return { usual, all, kept, rest, months };
 }

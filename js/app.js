@@ -1,5 +1,6 @@
 import * as E from './engine.js';
 import { parseGoal, parseTip, KINDS } from './parse.js';
+import { suggest, MONTHS } from './payday.js';
 import { goalIcon, icon, pathChart, splitChart } from './art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -167,7 +168,8 @@ const V = {
       `<div id="chart">${pathChart({ run: r, month: S.at, mark: S.log.map((l) => l.m).filter(Boolean) })}</div>
       <input class="range" type="range" id="at" min="1" max="${max}" value="${S.at}" aria-label="Move through the months">
       <div class="now"><div><small id="atl">Saved by month ${S.at}</small><b id="atv">${inr(row.total)}</b></div><div><small>On the day</small><b>${gapText(r.gap)}</b></div></div>`)
-      + `<div class="body"><h2>What if this happens in month <span id="atm">${S.at}</span>?</h2>
+      + `<div class="body"><button class="payday" data-do="payday">${icon.payday}<span><b>Payday Check, month ${S.at}</b><small id="pdl">Tight month or bonus? Bend the plan, keep the date.</small></span><span aria-hidden="true">→</span></button>
+      <h2>What if this happens in month <span id="atm">${S.at}</span>?</h2>
       <div class="tiles">${T.map(([k, l]) => `<button class="tile" data-ev="${k}">${icon[k]}${l}</button>`).join('')}</div>
       <div class="card"><h3>Your decisions</h3><ol class="log">${S.log.slice().reverse().map((l) => `<li><b>${l.m ? `Month ${l.m}` : 'Today'}</b><span class="sm">${l.t}</span></li>`).join('')}</ol></div>
       ${S.events.length ? '<button class="ghost" data-do="clear">Clear the tests</button>' : ''}</div>`;
@@ -257,6 +259,38 @@ function sheet(h, text, before, after, tone, opts, e) {
     <button class="cta" data-do="settle">${hold ? 'Okay, hold steady' : 'Approve this choice'}</button><button class="ghost" data-do="back">Go back</button></div>`;
 }
 
+/* ------------------------------------------------------------ payday check */
+function paydayView() {
+  const k = S.at, g = goal(), pd = S.payday, base = live();
+  const usual = payNow(k - 1), tip = suggest(usual, pd.kind);
+  if (pd.amount == null) pd.amount = tip.amount;
+  const b = E.bend(g, S.plan, S.events, k, pd.amount), less = pd.amount < usual, more = pd.amount > usual, n = base.months;
+  const rest = { type: 'pay', month: k, monthly: b.rest };
+  const opts = [];
+  if (less) {
+    if (b.rest > usual) opts.push([`Spread it out: ${inr(b.rest)} a month after this`, `The date stays at month ${n}.`, { events: [rest] }]);
+    if (b.months > n) opts.push([`Move the date by ${plural(b.months - n, 'month')}`, `Go back to ${inr(usual)} next month.`, { months: b.months }]);
+    if (!opts.length) opts.push(['Keep the plan as it is', 'Your cushion covers this.', {}]);
+  } else if (more) {
+    if (b.months && b.months < n) opts.push([`Buy it ${plural(n - b.months, 'month')} sooner`, `Keep saving ${inr(usual)} after this.`, { months: b.months }]);
+    if (b.rest < usual) opts.push([`Save less later: ${inr(b.rest)} a month`, 'Same date, easier months ahead.', { events: [rest] }]);
+    if (!opts.length) opts.push(['Keep the plan as it is', 'You’ll simply end up further ahead.', {}]);
+  }
+  S.opts = opts; S.ev = pd.amount === usual ? null : { type: 'once', month: k - 1, amount: pd.amount };
+  S.choice = Math.min(S.choice, Math.max(0, opts.length - 1));
+  const fx = opts[S.choice]?.[2] || {}, after = E.run(g, { ...S.plan, months: fx.months || n }, [...b.all, ...(fx.events || [])]);
+  const good = after.gap <= E.HOLD_BAND * after.target;
+  return `<header class="hero">${top(`Payday, month ${k}`)}<h1 tabindex="-1">${less ? (pd.amount ? `Save <span class="ok">${inr(pd.amount)}</span> this time. The plan can bend.` : 'Skip this one.<br><span class="ok">The plan can bend.</span>') : more ? `A good month. Put in <span class="ok">${inr(pd.amount)}</span>?` : `Save your usual <span class="ok">${inr(pd.amount)}</span>?`}</h1>
+    ${pathChart({ run: after, before: base, month: k })}<p>Quit here instead, and you’d end <b style="color:var(--sun)">${gapText(quit(k).gap)}</b>.</p></header>
+  <div class="body"><h2>What kind of month is it?</h2><div class="kinds">${Object.entries(MONTHS).map(([id, m]) => `<button data-kind="${id}" aria-pressed="${pd.kind === id}">${m.label}<small>${m.note}</small></button>`).join('')}</div>
+    <div class="card"><h3>What I think you can save</h3><div class="sum"><span>Left after your usual costs</span><b>${inr(tip.left)}</b><span>${MONTHS[pd.kind].label}</span><b class="${tip.change < 0 ? 't-warn' : tip.change > 0 ? 't-go' : ''}">${tip.change < 0 ? '−' : tip.change > 0 ? '+' : ''}${inr(Math.abs(tip.change))}</b><span class="tot">I suggest</span><b class="tot">${inr(tip.amount)}</b></div>
+    <div class="step"><button data-step="-1" aria-label="Save less">−</button><output aria-live="polite">${inr(pd.amount)}</output><button data-step="1" aria-label="Save more">+</button></div></div>
+    ${opts.length ? `<h2>${less ? 'How should the plan bend?' : 'What should the extra do?'}</h2>${opts.map((o, i) => opt('bend', i, i === S.choice, o[0], o[1])).join('')}` : ''}
+    <div class="card ${good ? 'mint' : 'peach'}"><p>Ready in <b>month ${after.months}</b>, <b>${gapText(after.gap)}</b>.</p></div>
+    <button class="cta" data-do="bend">Approve this payday</button><button class="ghost" data-do="back">Go back</button></div>`;
+}
+const quit = (k) => E.run(goal(), S.plan, [...S.events, { type: 'pay', month: k - 1, monthly: 0 }]);
+
 /* ------------------------------------------------------------- engine room */
 function room() {
   const el = $('engine');
@@ -269,7 +303,8 @@ function room() {
     ${step(2, short ? 'x' : 'y', 'Can safe money reach it?', short ? `No. Debt, then savings, reaches ${inr(now.end)}. That’s ${inr(now.gap)} short.` : `Yes. Debt, then savings, reaches ${inr(now.end)}.`)}
     ${step(3, !short ? 'off' : S.fix === 'none' || S.gate ? 'x' : 'y', 'Fix the plan first', !short ? 'Not needed.' : asked ? 'You turned down all three fixes.' : `Save ${inr(f.need)}, ${f.later ? `wait until month ${f.later}` : 'waiting won’t work'}, or trim to ${inr(f.trimmed)}.`)}
     ${step(4, !g ? 'off' : g.open ? 'y' : 'x', 'Should equity be allowed?', !g ? 'Not needed. Equity stays at 0%.' : g.open ? 'All four checks pass. Limits: 30%, then 20%, then 0% in the last year.' : `No. ${g.checks.filter((c) => !c.ok).length} of 4 checks failed, so equity stays at 0%.`)}
-    ${step(5, S.plan ? 'y' : 'off', 'Watch every month', S.plan ? `Hold within 1%. You’re ${gapText(r.gap)}.` : 'Starts after you approve.')}</ol>
+    ${step(5, S.plan ? 'y' : 'off', 'Watch every month', S.plan ? `Hold within 1%. You’re ${gapText(r.gap)}.` : 'Starts after you approve.')}
+    ${step(6, S.events.some((e) => e.type === 'once') ? 'y' : 'off', 'Bend on a tight payday', (() => { const n = S.events.filter((e) => e.type === 'once').length; return n ? `${plural(n, 'payday')} changed. The rest of the plan was reworked to fit.` : 'Changes one month, then reworks the rest.'; })())}</ol>
     <details><summary>See every month</summary><div class="months"><table><thead><tr><th>Month</th><th>Debt</th>${r.rows.some((x) => x.equity > 1) ? '<th>Equity</th>' : ''}<th>Savings</th><th>Total</th></tr></thead><tbody>${r.rows.map((x) => `<tr><td>${x.k}</td><td>${inr(x.debt)}</td>${r.rows.some((y) => y.equity > 1) ? `<td>${inr(x.equity)}</td>` : ''}<td>${inr(x.savings)}</td><td>${inr(x.total)}</td></tr>`).join('')}</tbody></table></div></details>
     <p class="fine">Assumes debt funds earn 7% and savings 3% a year, from the case. Equity at 11% with 16% volatility is our assumption. Real returns will differ.</p>`;
 }
@@ -330,9 +365,20 @@ const DO = {
     go('track');
   },
   back() { go('track'); },
+  payday() { S.payday = { kind: 'normal', amount: null }; S.choice = 0; over(paydayView()); },
+  bend() {
+    const fx = S.opts[S.choice]?.[2] || {};
+    if (S.ev) S.events.push(S.ev);
+    if (fx.events) S.events.push(...fx.events);
+    if (fx.months) S.plan = { ...S.plan, months: fx.months };
+    S.log.push({ m: S.at, t: `Saved ${inr(S.payday.amount)}. ${S.opts[S.choice]?.[0] || 'As usual'}.` });
+    go('track');
+  },
   clear() { S.plan = draft(); S.events = []; S.log = S.log.slice(0, 1); go('track'); },
   check() { S.tip = $('tip').value; S.verdict = parseTip(S.tip); draw(false); $('screen').querySelector('.body').scrollIntoView({ block: 'start' }); },
 };
+
+const redo = (sel) => { const o = $('over'), y = o.scrollTop; o.innerHTML = paydayView(); o.scrollTop = y; o.querySelector(sel)?.focus({ preventScroll: true }); };
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
@@ -341,12 +387,15 @@ document.addEventListener('click', (e) => {
   else if (d.who) { load(d.who); go('goal'); if (innerWidth <= 860) scrollTo({ top: 0 }); }
   else if (d.lang) { S.lang = d.lang; const y = $('screen').scrollTop, ok = $('yes').checked; draw(false); $('screen').scrollTop = y; $('yes').checked = ok; $('approve').disabled = !ok; document.querySelector(`[data-lang=${d.lang}]`).focus({ preventScroll: true }); }
   else if (d.ev) { S.pending = d.ev; S.choice = 0; over(eventView()); }
+  else if (d.kind) { S.payday = { kind: d.kind, amount: null }; S.choice = 0; redo(`[data-kind=${d.kind}]`); }
+  else if (d.step) { S.payday.amount = Math.max(0, S.payday.amount + 250 * d.step); S.choice = 0; redo(`[data-step="${d.step}"]`); }
   else if (d.tip) { S.tip = TIPS[d.tip][1]; S.verdict = parseTip(S.tip); draw(); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.name === 'fix') { S.fix = t.value; S.plan = null; S.events = []; S.log = []; S.gate = false; const y = $('screen').scrollTop; draw(false); $('screen').scrollTop = y; document.querySelector(`[name=fix][value=${t.value}]`).focus({ preventScroll: true }); }
   if (t.name === 'choice') S.choice = +t.value;
+  if (t.name === 'bend') { S.choice = +t.value; redo(`[name=bend][value="${t.value}"]`); }
   if (t.id === 'yes') $('approve').disabled = !t.checked;
   if (t.dataset.t || t.id === 'f_spare') { if (t.dataset.t) S[t.dataset.t] = t.checked; const y = $('screen').scrollTop; draw(false); $('screen').scrollTop = y; }
   if (t.dataset.k && t.dataset.k !== 'spare') { if (S[t.dataset.k] != null) t.value = show(t.dataset.k, S[t.dataset.k]); room(); }
@@ -357,7 +406,7 @@ document.addEventListener('input', (e) => {
   if (t.id === 'at') {
     S.at = +t.value; const r = live();
     $('chart').innerHTML = pathChart({ run: r, month: S.at, mark: S.log.map((l) => l.m).filter(Boolean) });
-    $('atl').textContent = `Saved by month ${S.at}`; $('atv').textContent = inr(r.rows[S.at].total); $('atm').textContent = S.at;
+    $('atl').textContent = `Saved by month ${S.at}`; $('atv').textContent = inr(r.rows[S.at].total); $('atm').textContent = S.at; document.querySelector('.payday b').textContent = `Payday Check, month ${S.at}`;
   }
   if (!k) return;
   const v = t.value.trim() === '' ? NaN : Number(t.value.replace(/[^\d.]/g, ''));
@@ -375,4 +424,4 @@ document.addEventListener('input', (e) => {
 load('aarav');
 draw();
 /** Hook used by the screenshot and browser tests. */
-window.pakka = { get state() { return S; }, load, go, draw, act: DO, event: (k, m) => { S.at = m; S.pending = k; S.choice = 0; over(eventView()); }, live };
+window.pakka = { get state() { return S; }, load, go, draw, act: DO, payday: (m, kind) => { S.at = m; S.payday = { kind, amount: null }; S.choice = 0; over(paydayView()); }, event: (k, m) => { S.at = m; S.pending = k; S.choice = 0; over(eventView()); }, live };

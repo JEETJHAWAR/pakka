@@ -1,5 +1,7 @@
-@font-face{font-family:Anek;src:url(../assets/fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-display:swap;ascent-override:100%;descent-override:36%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Anek;src:url(../assets/fonts/anek-devanagari.woff2) format("woff2");font-weight:100 800;font-display:swap;ascent-override:100%;descent-override:36%;line-gap-override:0%;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09}
+/* Latin and numbers: Inter Tight. Hindi: Anek. Overrides centre the text in buttons. */
+@font-face{font-family:Pakka;src:url(../assets/fonts/inter-tight-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;ascent-override:104%;descent-override:31%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Pakka;src:url(../assets/fonts/inter-tight-rupee.woff2) format("woff2");font-weight:100 900;font-display:swap;ascent-override:104%;descent-override:31%;line-gap-override:0%;unicode-range:U+20B9}
+@font-face{font-family:Pakka;src:url(../assets/fonts/anek-devanagari.woff2) format("woff2");font-weight:100 800;font-display:swap;ascent-override:104%;descent-override:36%;line-gap-override:0%;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
 
 :root{
   --ink:#06251c; --soft:#44665a; --line:#d3e8de; --paper:#f3faf6; --card:#fff;
@@ -9,7 +11,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#032a1f url(../assets/texture.webp) center/cover fixed;color:var(--ink);font:500 17px/1.38 Anek,"Noto Sans Devanagari",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:#032a1f url(../assets/texture.webp) center/cover fixed;color:var(--ink);font:450 17px/1.4 Pakka,"Noto Sans Devanagari",system-ui,sans-serif;font-variant-numeric:tabular-nums;word-spacing:.045em}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -21,7 +23,7 @@ h1[tabindex]:focus{outline:0}
 .stage{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 400px minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center;max-width:1440px;margin:auto;padding:24px clamp(20px,3vw,48px)}
 .intro{color:#effaf4;display:flex;flex-direction:column;gap:16px;justify-self:end;max-width:400px}
 .logo{font-size:26px;font-weight:800;line-height:1}.logo span{color:var(--lime)}
-.intro h1{font-size:54px;line-height:1;font-weight:800;text-wrap:balance}
+.intro h1{font-size:54px;line-height:1.02;font-weight:780;letter-spacing:-1.2px;text-wrap:balance}
 .intro h2{font-size:18px;font-weight:700;margin-top:8px}
 .fine{font-size:15px;color:#b9dccd}
 .people{display:flex;flex-direction:column;gap:8px}
@@ -36,7 +38,7 @@ h1[tabindex]:focus{outline:0}
 .hero{background:var(--deep);color:#effaf4;padding:18px 20px 34px;display:flex;flex-direction:column;gap:12px}
 .bar{display:flex;justify-content:space-between;align-items:center;font-size:16px;line-height:1;font-weight:700}
 .bar i{font-style:normal;color:var(--lime)}.bar span{font-weight:500;color:#b9dccd}
-.hero h1{font-size:31px;line-height:1.06;font-weight:800;text-wrap:balance}
+.hero h1{font-size:31px;line-height:1.08;font-weight:750;letter-spacing:-.4px;text-wrap:balance}
 .hero p{color:#c4e2d6}
 .hero em{font-style:normal;color:var(--sun)}.hero .ok{color:var(--lime)}
 .body{margin-top:-20px;background:var(--paper);border-radius:22px 22px 0 0;padding:20px 16px 22px;display:flex;flex-direction:column;gap:12px;position:relative}
@@ -136,7 +138,7 @@ h1[tabindex]:focus{outline:0}
 .engine details{background:#fff;flex:none;border-radius:16px;padding:6px 14px}.engine summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .months{max-height:260px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:5px 4px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#fff;font-weight:700}
 
-svg text{font-family:Anek,system-ui,sans-serif}
+svg text{font-family:Pakka,system-ui,sans-serif}
 @media(max-width:1180px){.stage{grid-template-columns:minmax(0,420px) minmax(0,400px);justify-content:center}.engine{grid-column:1/-1;max-width:none;max-height:none}.steps{max-width:640px}}
 @media(max-width:860px){
   .stage{grid-template-columns:minmax(0,1fr);padding:0;gap:0;min-height:0}
@@ -145,3 +147,12 @@ svg text{font-family:Anek,system-ui,sans-serif}
   .engine{order:2;padding:28px 20px 12px;border-radius:0}
 }
 @media(min-width:861px) and (max-height:720px){.stage{align-items:start}}
+
+/* payday */
+.payday{border:0;background:var(--deep);color:#effaf4;border-radius:var(--r);padding:14px 16px;display:grid;grid-template-columns:44px 1fr 20px;gap:14px;align-items:center;text-align:left;width:100%}
+.payday svg{width:44px;height:44px}.payday b{display:block;font-size:19px;line-height:1.15;font-weight:750}.payday small{display:block;font-size:16px;line-height:1.25;color:#b9dccd;margin-top:3px}.payday:hover{background:var(--deep2)}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds button{border:2px solid transparent;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font-weight:700;line-height:1.15;min-height:60px}.kinds small{display:block;font-weight:450;font-size:15px;color:var(--soft);margin-top:3px}
+.kinds [aria-pressed=true]{border-color:var(--go);background:var(--mint)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:7px 12px}.sum b{text-align:right}.sum .tot{border-top:2px solid var(--line);padding-top:9px;font-weight:750}
+.step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;text-align:center}.step button{border:2px solid var(--line);background:#fff;border-radius:14px;height:52px;font-size:26px;font-weight:700;line-height:1}.step button:hover{border-color:var(--go)}.step output{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.5px}

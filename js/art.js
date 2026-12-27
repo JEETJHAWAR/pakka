@@ -28,6 +28,7 @@ export const icon = {
   rate: wrap(`<rect x="2" y="2" width="44" height="44" rx="13" fill="#e9ebff"/><path d="M9 20l15-9 15 9z" fill="${I}"/><path d="M14 23v9M24 23v9M34 23v9M10 36h28" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`),
   pause: wrap(`<rect x="2" y="2" width="44" height="44" rx="13" fill="#fff1e3"/><path d="M18 15v18M30 15v18" stroke="#b5600f" stroke-width="6" stroke-linecap="round"/>`),
   raise: wrap(`<rect x="2" y="2" width="44" height="44" rx="13" fill="${M}"/><rect x="9" y="16" width="30" height="18" rx="4" fill="${G}"/><circle cx="24" cy="25" r="5" fill="${L}"/>`),
+  payday: wrap(`<rect x="3" y="9" width="42" height="32" rx="8" fill="${L}"/><path d="M3 18h42" stroke="${D}" stroke-width="5"/><path d="M14 31c5-7 9 5 20-4" fill="none" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`),
   yes: wrap(`<circle cx="24" cy="24" r="22" fill="${G}"/>${stroke('M14 25l7 7 13-15', '#fff', 5)}`),
   no: wrap(`<circle cx="24" cy="24" r="22" fill="#a93a14"/>${stroke('M17 17l14 14M31 17L17 31', '#fff', 5)}`),
   t_goal: wrap(`<circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="6" fill="currentColor"/>`),
